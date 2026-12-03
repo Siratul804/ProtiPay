@@ -1,0 +1,23 @@
+:root {
+  /* ProtiPay Brand Palette */
+  --protipay-deep-cobalt: #172b4d;
+  --protipay-cobalt: #345c9c;
+  --protipay-steel-blue: #7898c7;
+  --protipay-cool-grey: #f5f6f8;
+  --protipay-tangerine: #ff956b;
+
+  /* Semantic UI Tokens */
+  --background: #ffffff;
+  --foreground: #172b4d;
+  --primary: #345c9c;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f6f8;
+  --secondary-foreground: #172b4d;
+  --muted: #f5f6f8;
+  --muted-foreground: #52637f;
+  --accent: #ff956b;
+  --accent-foreground: #172b4d;
+  --border: #e4e8f0;
+  --ring: #345c9c;
+  --radius: 0.625rem;
+}
