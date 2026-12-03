@@ -22,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={plusJakartaSans.variable}>
+    <html lang="en" className={plusJakartaSans.variable} data-scroll-behavior="smooth">
       <body className="min-h-screen bg-white text-[#172B4D] antialiased">
         {children}
       </body>

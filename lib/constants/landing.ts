@@ -80,7 +80,7 @@ export const NAV_LINKS: NavLinkItem[] = [
 export const NAV_ACTIONS = {
   login: {
     label: "Login",
-    href: "#login",
+    href: "/dashboard",
   },
   getApp: {
     label: "Get the App",
