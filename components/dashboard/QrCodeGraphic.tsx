@@ -1,5 +1,6 @@
 import type { Ref } from "react";
 
+import { useI18n } from "@/components/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 
 const SIZE = 25;
@@ -41,6 +42,7 @@ export function QrCodeGraphic({
   className?: string;
   ref?: Ref<SVGSVGElement>;
 }) {
+  const { t } = useI18n();
   const seed = hash(value);
   const modules: string[] = [];
   for (let y = 0; y < SIZE; y++) {
@@ -65,7 +67,7 @@ export function QrCodeGraphic({
       shapeRendering="crispEdges"
       className={cn("transition-opacity duration-200", className)}
       role="img"
-      aria-label="Payment QR code"
+      aria-label={t("qr.alt")}
     >
       <rect width={SIZE} height={SIZE} fill="#ffffff" />
       <path d={modules.join("")} fill="#0b1326" />

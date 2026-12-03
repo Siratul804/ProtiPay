@@ -5,21 +5,23 @@ import { ChevronDown, FileDown, Search, X } from "lucide-react";
 
 import { useDashboard } from "@/components/dashboard/DashboardProvider";
 import { PAYMENT_TYPE_ICONS, Panel, PanelTitle, PeriodSelect, StatusBadge } from "@/components/dashboard/primitives";
+import { useI18n } from "@/components/i18n/LanguageProvider";
 import { PAYMENT_TYPE_LABELS, type PaymentType, type Transaction } from "@/lib/constants/dashboard";
-import { PERIOD_LABELS, transactionsInPeriod, type Period } from "@/lib/dashboard/analytics";
+import { transactionsInPeriod, type Period } from "@/lib/dashboard/analytics";
 import { downloadText } from "@/lib/dashboard/browser";
 import { transactionsToCsv } from "@/lib/dashboard/export";
-import { formatDateTime, formatTaka } from "@/lib/format";
+import { normalizeDigits } from "@/lib/format";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
 
 type TypeFilter = "all" | PaymentType;
 const PAGE_SIZE = 8;
 
-const TYPE_OPTIONS: { value: TypeFilter; label: string }[] = [
-  { value: "all", label: "All Payments" },
-  { value: "qr", label: "QR Payments" },
-  { value: "cash", label: "Cash Sales" },
-  { value: "supplier", label: "Expenses" },
+const TYPE_OPTIONS: { value: TypeFilter; label: MessageKey }[] = [
+  { value: "all", label: "history.type.all" },
+  { value: "qr", label: "history.type.qr" },
+  { value: "cash", label: "history.type.cash" },
+  { value: "supplier", label: "history.type.supplier" },
 ];
 
 /**
@@ -36,12 +38,13 @@ export function TransactionHistory({
   onPeriodChange: (p: Period) => void;
 }) {
   const { openTransaction, toast } = useDashboard();
+  const { t: tr, fmt, note } = useI18n();
   const [type, setType] = useState<TypeFilter>("all");
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(PAGE_SIZE);
 
   const rows = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeDigits(query).trim().toLowerCase();
     const digits = q.replace(/\D/g, "");
     return transactionsInPeriod(transactions, period).filter((t) => {
       if (type !== "all" && t.type !== type) return false;
@@ -49,31 +52,33 @@ export function TransactionHistory({
       return (
         t.id.toLowerCase().includes(q) ||
         PAYMENT_TYPE_LABELS[t.type].toLowerCase().includes(q) ||
+        tr(`ptype.${t.type}`).toLowerCase().includes(q) ||
         (t.note?.toLowerCase().includes(q) ?? false) ||
+        (note(t)?.toLowerCase().includes(q) ?? false) ||
         (digits !== "" && String(t.amount).includes(digits))
       );
     });
-  }, [transactions, period, type, query]);
+  }, [transactions, period, type, query, tr, note]);
 
   const shown = rows.slice(0, visible);
 
   const exportCsv = () => {
     downloadText(transactionsToCsv(rows), `protipay-transactions-${period}.csv`, "text/csv");
-    toast(`Exported ${rows.length} transactions`);
+    toast(tr("history.exported", { n: rows.length }));
   };
 
   return (
     <Panel id="history" className="min-w-0 scroll-mt-6">
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
-          <PanelTitle className="text-xl sm:text-2xl">Transaction History</PanelTitle>
+          <PanelTitle className="text-xl sm:text-2xl">{tr("history.title")}</PanelTitle>
           <button
             type="button"
             onClick={exportCsv}
             disabled={rows.length === 0}
             className="-mr-2 inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-royal transition-colors hover:bg-royal/8 disabled:opacity-40"
           >
-            <FileDown className="size-4" /> Export
+            <FileDown className="size-4" /> {tr("history.export")}
           </button>
         </div>
         <div className="flex flex-wrap gap-2.5">
@@ -86,7 +91,7 @@ export function TransactionHistory({
           />
           <div className="relative">
             <select
-              aria-label="Payment type"
+              aria-label={tr("history.typeLabel")}
               className="h-10 cursor-pointer appearance-none rounded-xl border border-border bg-white pl-3.5 pr-9 text-sm font-medium text-deep-cobalt transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
               value={type}
               onChange={(e) => {
@@ -96,14 +101,14 @@ export function TransactionHistory({
             >
               {TYPE_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {tr(o.label)}
                 </option>
               ))}
             </select>
             <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2" />
           </div>
           <label className="relative min-w-48 flex-1 sm:max-w-64">
-            <span className="sr-only">Search transactions</span>
+            <span className="sr-only">{tr("history.search")}</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
@@ -112,13 +117,13 @@ export function TransactionHistory({
                 setQuery(e.target.value);
                 setVisible(PAGE_SIZE);
               }}
-              placeholder="Search by ID, amount..."
+              placeholder={tr("history.searchPlaceholder")}
               className="h-10 w-full rounded-xl border border-border bg-white pl-9 pr-9 text-sm text-deep-cobalt placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
             />
             {query && (
               <button
                 type="button"
-                aria-label="Clear search"
+                aria-label={tr("history.clearSearch")}
                 onClick={() => setQuery("")}
                 className="absolute right-0 top-0 grid size-10 place-items-center rounded-xl text-muted-foreground hover:bg-canvas hover:text-deep-cobalt"
               >
@@ -133,11 +138,11 @@ export function TransactionHistory({
         <table className="w-full min-w-[640px] text-left">
           <thead>
             <tr className="bg-canvas text-sm text-deep-cobalt">
-              <th className="rounded-l-xl px-4 py-3 font-medium">Date &amp; Time</th>
-              <th className="px-4 py-3 font-medium">Payment Type</th>
-              <th className="px-4 py-3 font-medium">Reference ID</th>
-              <th className="px-4 py-3 font-medium">Amount</th>
-              <th className="rounded-r-xl px-4 py-3 font-medium">Status</th>
+              <th className="rounded-l-xl px-4 py-3 font-medium">{tr("history.col.date")}</th>
+              <th className="px-4 py-3 font-medium">{tr("history.col.type")}</th>
+              <th className="px-4 py-3 font-medium">{tr("history.col.ref")}</th>
+              <th className="px-4 py-3 font-medium">{tr("history.col.amount")}</th>
+              <th className="rounded-r-xl px-4 py-3 font-medium">{tr("history.col.status")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -157,17 +162,17 @@ export function TransactionHistory({
                   }}
                   className="cursor-pointer text-[15px] text-deep-cobalt transition-colors animate-fade-in hover:bg-canvas/70 focus-visible:bg-canvas focus-visible:outline-none"
                 >
-                  <td className="whitespace-nowrap px-4 py-3.5">{formatDateTime(t.timestamp)}</td>
+                  <td className="whitespace-nowrap px-4 py-3.5">{fmt.dateTime(t.timestamp)}</td>
                   <td className="px-4 py-3.5">
                     <span className="inline-flex items-center gap-3 whitespace-nowrap">
                       <Icon className={cn("size-5", out ? "text-tangerine-ink" : "text-royal")} strokeWidth={1.75} />
-                      {PAYMENT_TYPE_LABELS[t.type]}
+                      {tr(`ptype.${t.type}`)}
                     </span>
                   </td>
                   <td className="px-4 py-3.5 tabular-nums">{t.id}</td>
                   <td className={cn("whitespace-nowrap px-4 py-3.5 font-bold tabular-nums", out && "text-tangerine-ink")}>
                     {out ? "−" : ""}
-                    {formatTaka(t.amount, false)}
+                    {fmt.taka(t.amount, false)}
                   </td>
                   <td className="px-4 py-3.5">
                     <StatusBadge status={t.status} />
@@ -178,9 +183,9 @@ export function TransactionHistory({
             {rows.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-4 py-12 text-center">
-                  <p className="font-semibold text-deep-cobalt">No transactions found</p>
+                  <p className="font-semibold text-deep-cobalt">{tr("history.empty.title")}</p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Try another period or clear your search.
+                    {tr("history.empty.body")}
                   </p>
                 </td>
               </tr>
@@ -192,7 +197,7 @@ export function TransactionHistory({
       {rows.length > 0 && (
         <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-between">
           <p className="text-sm text-muted-foreground">
-            Showing {shown.length} of {rows.length} · {PERIOD_LABELS[period]}
+            {tr("history.showing", { shown: shown.length, total: rows.length, period: tr(`period.${period}`) })}
           </p>
           {visible < rows.length && (
             <button
@@ -200,7 +205,7 @@ export function TransactionHistory({
               onClick={() => setVisible((v) => v + PAGE_SIZE)}
               className="rounded-xl bg-canvas px-4 py-2 text-sm font-semibold text-deep-cobalt transition-colors hover:bg-royal/10"
             >
-              Show more
+              {tr("history.more")}
             </button>
           )}
         </div>

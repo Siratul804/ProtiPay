@@ -9,34 +9,37 @@ import { HeroBanner } from "@/components/dashboard/HeroBanner";
 import { GrowthStore } from "@/components/dashboard/illustrations";
 import { AnimatedTaka, IconTile, Panel, PanelTitle, PeriodSelect, TrendBadge } from "@/components/dashboard/primitives";
 import { RecentPayments } from "@/components/dashboard/RecentPayments";
-import { SUMMARY_TITLES, labelStep, salesSeries, summarize, type Period } from "@/lib/dashboard/analytics";
+import { useI18n } from "@/components/i18n/LanguageProvider";
+import { labelStep, salesSeries, summarize, type Period } from "@/lib/dashboard/analytics";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
 
-const SERIES = [
-  { key: 0, label: "QR Payments", swatch: "bg-royal/90" },
-  { key: 1, label: "Cash Sales", swatch: "bg-[#bcd2fb]" },
+const SERIES: { key: number; label: MessageKey; swatch: string }[] = [
+  { key: 0, label: "stat.qrPayments", swatch: "bg-royal/90" },
+  { key: 1, label: "stat.cashSales", swatch: "bg-[#bcd2fb]" },
 ];
 
 export function InsightsView() {
   const { transactions } = useDashboard();
+  const { t, lang } = useI18n();
   const [period, setPeriod] = useState<Period>("month");
   const [hidden, setHidden] = useState<number[]>([]);
   const summary = useMemo(() => summarize(transactions, period), [transactions, period]);
-  const series = useMemo(() => salesSeries(transactions, period), [transactions, period]);
+  const series = useMemo(() => salesSeries(transactions, period, lang), [transactions, period, lang]);
   const recent = useMemo(() => transactions.filter((t) => t.direction === "in").slice(0, 3), [transactions]);
 
   const toggleSeries = (key: number) =>
     setHidden((h) => (h.includes(key) ? h.filter((k) => k !== key) : h.length === 1 ? h : [...h, key]));
 
   const headlines: { label: string; icon: LucideIcon; tone: "blue" | "orange"; value: number; change: number }[] = [
-    { label: "QR Payments", icon: ScanLine, tone: "blue", value: summary.qr, change: summary.change.qr },
-    { label: "Cash Sales", icon: Banknote, tone: "orange", value: summary.cash, change: summary.change.cash },
+    { label: t("stat.qrPayments"), icon: ScanLine, tone: "blue", value: summary.qr, change: summary.change.qr },
+    { label: t("stat.cashSales"), icon: Banknote, tone: "orange", value: summary.cash, change: summary.change.cash },
   ];
 
   const totals: { label: string; icon: LucideIcon; value: number }[] = [
-    { label: "Total Sales", icon: BarChart3, value: summary.sales },
-    { label: "Total Received", icon: CircleCheck, value: summary.received },
-    { label: "Pending Settlement", icon: Clock3, value: summary.pending },
+    { label: t("stat.totalSales"), icon: BarChart3, value: summary.sales },
+    { label: t("stat.totalReceived"), icon: CircleCheck, value: summary.received },
+    { label: t("stat.pending"), icon: Clock3, value: summary.pending },
   ];
 
   return (
@@ -44,8 +47,8 @@ export function InsightsView() {
       <div className="grid gap-5 lg:grid-cols-[1fr_320px] lg:items-start">
         <HeroBanner
           size="sm"
-          title="Insights"
-          description="Your business performance at a glance."
+          title={t("insights.hero.title")}
+          description={t("insights.hero.desc")}
           illustration={<GrowthStore />}
         />
         <PeriodSelect
@@ -75,8 +78,8 @@ export function InsightsView() {
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <Panel>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <PanelTitle>Sales Trend</PanelTitle>
-            <div className="flex gap-2 text-sm text-deep-cobalt" role="group" aria-label="Chart series">
+            <PanelTitle>{t("insights.trend.title")}</PanelTitle>
+            <div className="flex gap-2 text-sm text-deep-cobalt" role="group" aria-label={t("insights.series")}>
               {SERIES.map((s) => {
                 const off = hidden.includes(s.key);
                 return (
@@ -91,7 +94,7 @@ export function InsightsView() {
                     )}
                   >
                     <span className={cn("size-3 rounded-sm transition-opacity", s.swatch, off && "opacity-30")} />
-                    {s.label}
+                    {t(s.label)}
                   </button>
                 );
               })}
@@ -106,11 +109,11 @@ export function InsightsView() {
           />
         </Panel>
 
-        <RecentPayments title="Recent Payments" layout="inline" transactions={recent} />
+        <RecentPayments title={t("insights.recent")} layout="inline" transactions={recent} />
       </div>
 
       <Panel className="flex flex-col gap-5 md:flex-row md:items-center">
-        <PanelTitle className="shrink-0 md:w-48 md:border-r md:border-border md:py-4">{SUMMARY_TITLES[period]}</PanelTitle>
+        <PanelTitle className="shrink-0 md:w-48 md:border-r md:border-border md:py-4">{t(`summary.${period}`)}</PanelTitle>
         <div className="grid flex-1 gap-5 sm:grid-cols-3 sm:divide-x sm:divide-border">
           {totals.map((s) => (
             <div key={s.label} className="flex items-center gap-4 sm:px-6">

@@ -10,17 +10,19 @@ import { LoanDialog } from "@/components/dashboard/overlays/LoanDialog";
 import { MoreDialog } from "@/components/dashboard/overlays/MoreDialog";
 import { RecordSaleDialog } from "@/components/dashboard/overlays/RecordSaleDialog";
 import { TransactionSheet } from "@/components/dashboard/overlays/TransactionSheet";
+import { useI18n } from "@/components/i18n/LanguageProvider";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 function LogoutDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const router = useRouter();
+  const { t } = useI18n();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Log out?" description="You'll need to sign in again to manage your store.">
+      <DialogContent title={t("logout.title")} description={t("logout.desc")}>
         <div className="grid grid-cols-2 gap-3">
           <ActionButton variant="secondary" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("common.cancel")}
           </ActionButton>
           <ActionButton
             variant="danger"
@@ -29,7 +31,7 @@ function LogoutDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
               router.push("/");
             }}
           >
-            <LogOut className="size-4" /> Log out
+            <LogOut className="size-4" /> {t("logout.confirm")}
           </ActionButton>
         </div>
       </DialogContent>
@@ -39,6 +41,7 @@ function LogoutDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
 
 function Toaster() {
   const { toasts, dismissToast } = useDashboard();
+  const { t: tr } = useI18n();
   const icons = { success: CheckCircle2, info: Info, error: CircleAlert };
   return (
     <div
@@ -65,7 +68,7 @@ function Toaster() {
             <button
               type="button"
               onClick={() => dismissToast(t.id)}
-              aria-label="Dismiss"
+              aria-label={tr("common.dismiss")}
               className="-my-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
             >
               <X className="size-4" />

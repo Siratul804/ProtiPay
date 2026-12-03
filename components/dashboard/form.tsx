@@ -4,6 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { useId } from "react";
 import { ChevronDown } from "lucide-react";
 
+import { normalizeDigits } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const fieldBase =
@@ -80,7 +81,7 @@ export function AmountInput({
         inputMode="numeric"
         autoComplete="off"
         value={value}
-        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 7))}
+        onChange={(e) => onChange(normalizeDigits(e.target.value).replace(/\D/g, "").slice(0, 7))}
         className={cn(
           fieldBase,
           "h-14 border-border pl-10 text-2xl font-bold tabular-nums aria-invalid:border-red-400",

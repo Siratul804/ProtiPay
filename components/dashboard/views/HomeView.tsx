@@ -11,22 +11,24 @@ import { HeroBanner } from "@/components/dashboard/HeroBanner";
 import { Storefront } from "@/components/dashboard/illustrations";
 import { AnimatedTaka, Panel, PanelTitle, PeriodSelect, TrendBadge } from "@/components/dashboard/primitives";
 import { RecentPayments } from "@/components/dashboard/RecentPayments";
-import { COMPARE_LABELS, labelStep, salesSeries, summarize, type Period } from "@/lib/dashboard/analytics";
+import { useI18n } from "@/components/i18n/LanguageProvider";
+import { labelStep, salesSeries, summarize, type Period } from "@/lib/dashboard/analytics";
 import { STORE_LINKS } from "@/lib/constants/landing";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
 
-type QuickAction = { label: string; icon: LucideIcon; highlight?: boolean } & (
+type QuickAction = { label: MessageKey; icon: LucideIcon; highlight?: boolean } & (
   | { href: string; dialog?: never }
   | { dialog: Exclude<DialogName, null>; href?: never }
 );
 
 const QUICK_ACTIONS: QuickAction[] = [
-  { label: "Accept Payment", icon: ScanLine, dialog: "accept", highlight: true },
-  { label: "Record Sale", icon: Store, dialog: "record" },
-  { label: "Ledger", icon: FileText, href: "/payments#history" },
-  { label: "Reports", icon: BarChart3, href: "/insights" },
-  { label: "Loan & Credit", icon: Layers, dialog: "loan" },
-  { label: "More", icon: LayoutGrid, dialog: "more" },
+  { label: "home.quick.accept", icon: ScanLine, dialog: "accept", highlight: true },
+  { label: "home.quick.record", icon: Store, dialog: "record" },
+  { label: "home.quick.ledger", icon: FileText, href: "/payments#history" },
+  { label: "home.quick.reports", icon: BarChart3, href: "/insights" },
+  { label: "home.quick.loan", icon: Layers, dialog: "loan" },
+  { label: "home.quick.more", icon: LayoutGrid, dialog: "more" },
 ];
 
 const tileClass = (highlight?: boolean) =>
@@ -37,9 +39,10 @@ const tileClass = (highlight?: boolean) =>
 
 export function HomeView() {
   const { transactions, openDialog } = useDashboard();
+  const { t, lang } = useI18n();
   const [period, setPeriod] = useState<Period>("month");
   const summary = useMemo(() => summarize(transactions, period), [transactions, period]);
-  const series = useMemo(() => salesSeries(transactions, period), [transactions, period]);
+  const series = useMemo(() => salesSeries(transactions, period, lang), [transactions, period, lang]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -48,20 +51,20 @@ export function HomeView() {
           size="lg"
           title={
             <>
-              Your business,
+              {t("home.hero.line1")}
               <br />
-              more than payments
+              {t("home.hero.line2")}
             </>
           }
-          description="Track daily sales, manage payments, build your financial profile, and unlock loan opportunities."
+          description={t("home.hero.desc")}
           illustration={<Storefront withQr withPlant />}
         />
 
         <Panel className="flex flex-col justify-center gap-4">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <PanelTitle>Get the ProtiPay App</PanelTitle>
-              <p className="mt-1 text-sm text-muted-foreground">Manage your business on the go.</p>
+              <PanelTitle>{t("home.app.title")}</PanelTitle>
+              <p className="mt-1 text-sm text-muted-foreground">{t("home.app.desc")}</p>
             </div>
             <span className="grid size-14 place-items-center rounded-2xl bg-royal/8 text-royal">
               <Smartphone className="size-8" strokeWidth={1.5} />
@@ -75,12 +78,12 @@ export function HomeView() {
         </Panel>
       </div>
 
-      <nav aria-label="Quick actions" className="grid grid-cols-3 gap-3 sm:grid-cols-6 sm:gap-4">
+      <nav aria-label={t("home.quick.label")} className="grid grid-cols-3 gap-3 sm:grid-cols-6 sm:gap-4">
         {QUICK_ACTIONS.map((a) => {
           const content = (
             <>
               <a.icon className="size-8 text-royal" strokeWidth={1.75} />
-              {a.label}
+              {t(a.label)}
             </>
           );
           if (a.href !== undefined) {
@@ -103,11 +106,11 @@ export function HomeView() {
         <Panel>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <PanelTitle className="text-lg">Sales Overview</PanelTitle>
+              <PanelTitle className="text-lg">{t("home.sales.title")}</PanelTitle>
               <AnimatedTaka value={summary.sales} className="mt-2 block text-3xl font-extrabold text-deep-cobalt sm:text-4xl" />
               <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                 <TrendBadge change={summary.change.sales} pill />
-                {COMPARE_LABELS[period]}
+                {t(`compare.${period}`)}
               </p>
             </div>
             <PeriodSelect value={period} onChange={setPeriod} />
@@ -119,7 +122,7 @@ export function HomeView() {
           />
         </Panel>
 
-        <RecentPayments title="Recent Transactions" transactions={transactions.slice(0, 3)} />
+        <RecentPayments title={t("home.recent.title")} transactions={transactions.slice(0, 3)} />
       </div>
     </div>
   );

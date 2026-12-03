@@ -11,24 +11,26 @@ import { AnimatedTaka, IconTile, Panel, PanelTitle, TrendBadge } from "@/compone
 import { QrCodeGraphic } from "@/components/dashboard/QrCodeGraphic";
 import { TransactionHistory } from "@/components/dashboard/TransactionHistory";
 import { useQrActions } from "@/components/dashboard/useQrActions";
-import { COMPARE_LABELS, PERIOD_LABELS, labelStep, salesSeries, summarize, type Period } from "@/lib/dashboard/analytics";
+import { useI18n } from "@/components/i18n/LanguageProvider";
+import { labelStep, salesSeries, summarize, type Period } from "@/lib/dashboard/analytics";
 
 export function PaymentsView() {
   const { transactions, merchant, openDialog } = useDashboard();
+  const { t, lang } = useI18n();
   const [period, setPeriod] = useState<Period>("month");
   const summary = useMemo(() => summarize(transactions, period), [transactions, period]);
-  const series = useMemo(() => salesSeries(transactions, period), [transactions, period]);
+  const series = useMemo(() => salesSeries(transactions, period, lang), [transactions, period, lang]);
   const { qrRef, download, share } = useQrActions();
 
   const stats: { label: string; icon: LucideIcon; value: number; change?: number; note?: string }[] = [
-    { label: "Total Received", icon: Wallet, value: summary.received, change: summary.change.received },
-    { label: "QR Payments", icon: ScanLine, value: summary.qr, change: summary.change.qr },
-    { label: "Cash Sales", icon: Banknote, value: summary.cash, change: summary.change.cash },
+    { label: t("stat.totalReceived"), icon: Wallet, value: summary.received, change: summary.change.received },
+    { label: t("stat.qrPayments"), icon: ScanLine, value: summary.qr, change: summary.change.qr },
+    { label: t("stat.cashSales"), icon: Banknote, value: summary.cash, change: summary.change.cash },
     {
-      label: "Pending Settlement",
+      label: t("stat.pending"),
       icon: Clock3,
       value: summary.pending,
-      note: summary.pending ? "Settles tonight" : "All settled",
+      note: summary.pending ? t("stat.settlesTonight") : t("stat.allSettled"),
     },
   ];
 
@@ -36,36 +38,36 @@ export function PaymentsView() {
     <div className="flex flex-col gap-5">
       <div className="grid gap-5 lg:grid-cols-[1fr_400px]">
         <HeroBanner
-          title="Payments"
-          description="Accept payments, view transactions, and manage settlements for your business."
+          title={t("pay.hero.title")}
+          description={t("pay.hero.desc")}
           illustration={<QrPhone />}
         />
 
         <Panel id="qr" className="flex scroll-mt-6 items-center justify-between gap-4">
           <div>
-            <PanelTitle className="text-xl sm:text-2xl">Your QR Code</PanelTitle>
-            <p className="mt-1 text-sm text-muted-foreground">Receive payments instantly</p>
+            <PanelTitle className="text-xl sm:text-2xl">{t("pay.qr.title")}</PanelTitle>
+            <p className="mt-1 text-sm text-muted-foreground">{t("pay.qr.desc")}</p>
             <div className="mt-4 flex flex-wrap gap-2.5">
               <button
                 type="button"
                 onClick={download}
                 className="inline-flex h-10 items-center gap-2 rounded-xl bg-canvas px-3.5 text-sm font-semibold text-deep-cobalt transition-all hover:bg-royal/10 active:scale-95"
               >
-                <Download className="size-4" /> Download
+                <Download className="size-4" /> {t("common.download")}
               </button>
               <button
                 type="button"
                 onClick={share}
                 className="inline-flex h-10 items-center gap-2 rounded-xl bg-canvas px-3.5 text-sm font-semibold text-deep-cobalt transition-all hover:bg-royal/10 active:scale-95"
               >
-                <Share2 className="size-4" /> Share
+                <Share2 className="size-4" /> {t("common.share")}
               </button>
             </div>
           </div>
           <button
             type="button"
             onClick={() => openDialog("accept")}
-            aria-label="Open QR code full size"
+            aria-label={t("pay.qr.open")}
             className="group relative shrink-0 rounded-2xl border border-border p-2.5 shadow-sm transition-all hover:shadow-md active:scale-95"
           >
             <QrCodeGraphic ref={qrRef} value={`${merchant.merchantId}:`} className="size-24 sm:size-28" />
@@ -100,14 +102,14 @@ export function PaymentsView() {
         <TransactionHistory transactions={transactions} period={period} onPeriodChange={setPeriod} />
 
         <Panel>
-          <PanelTitle className="text-xl sm:text-2xl">Payment Trends</PanelTitle>
+          <PanelTitle className="text-xl sm:text-2xl">{t("pay.trends.title")}</PanelTitle>
           <div className="mt-4 rounded-2xl bg-canvas/60 p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-3">
               <AnimatedTaka value={summary.sales} className="text-3xl font-extrabold text-deep-cobalt sm:text-4xl" />
               <TrendBadge change={summary.change.sales} pill />
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              Total payments · {PERIOD_LABELS[period].toLowerCase()} ({COMPARE_LABELS[period]})
+              {t("pay.trends.caption", { period: lang === "en" ? t(`period.${period}`).toLowerCase() : t(`period.${period}`), compare: t(`compare.${period}`) })}
             </p>
             <BarChart
               className="mt-5 h-48"

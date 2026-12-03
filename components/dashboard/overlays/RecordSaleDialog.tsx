@@ -5,19 +5,21 @@ import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 
 import { useDashboard } from "@/components/dashboard/DashboardProvider";
 import { ActionButton, AmountInput, Field, TextInput } from "@/components/dashboard/form";
+import { useI18n } from "@/components/i18n/LanguageProvider";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { formatTaka } from "@/lib/format";
+import type { MessageKey } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
 
 type Kind = "cash" | "supplier";
 
-const KINDS: { value: Kind; label: string; sub: string; icon: typeof ArrowDownLeft }[] = [
-  { value: "cash", label: "Cash Sale", sub: "Money in", icon: ArrowDownLeft },
-  { value: "supplier", label: "Expense", sub: "Supplier / stock", icon: ArrowUpRight },
+const KINDS: { value: Kind; label: MessageKey; sub: MessageKey; icon: typeof ArrowDownLeft }[] = [
+  { value: "cash", label: "record.cash", sub: "record.cashSub", icon: ArrowDownLeft },
+  { value: "supplier", label: "record.expense", sub: "record.expenseSub", icon: ArrowUpRight },
 ];
 
 function RecordSaleBody({ onDone }: { onDone: () => void }) {
   const { addTransaction, toast } = useDashboard();
+  const { t, fmt } = useI18n();
   const [kind, setKind] = useState<Kind>("cash");
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
@@ -26,8 +28,8 @@ function RecordSaleBody({ onDone }: { onDone: () => void }) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const n = Number(amount);
-    if (!n) return setError("Enter an amount greater than 0.");
-    if (n > 999999) return setError("Amount must be below ৳10,00,000.");
+    if (!n) return setError(t("record.err.zero"));
+    if (n > 999999) return setError(t("record.err.max", { max: fmt.taka(1000000) }));
     addTransaction({
       type: kind,
       amount: n,
@@ -35,13 +37,13 @@ function RecordSaleBody({ onDone }: { onDone: () => void }) {
       status: "received",
       note: note.trim() || undefined,
     });
-    toast(kind === "cash" ? `Cash sale of ${formatTaka(n)} recorded` : `Expense of ${formatTaka(n)} recorded`);
+    toast(t(kind === "cash" ? "record.savedSale" : "record.savedExpense", { amount: fmt.taka(n) }));
     onDone();
   };
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
-      <div role="radiogroup" aria-label="Record type" className="grid grid-cols-2 gap-3">
+      <div role="radiogroup" aria-label={t("record.type")} className="grid grid-cols-2 gap-3">
         {KINDS.map(({ value, label, sub, icon: Icon }) => (
           <button
             key={value}
@@ -63,14 +65,14 @@ function RecordSaleBody({ onDone }: { onDone: () => void }) {
               <Icon className="size-5" />
             </span>
             <span>
-              <span className="block font-semibold text-deep-cobalt">{label}</span>
-              <span className="block text-xs text-muted-foreground">{sub}</span>
+              <span className="block font-semibold text-deep-cobalt">{t(label)}</span>
+              <span className="block text-xs text-muted-foreground">{t(sub)}</span>
             </span>
           </button>
         ))}
       </div>
 
-      <Field label="Amount" error={error}>
+      <Field label={t("record.amount")} error={error}>
         {(p) => (
           <AmountInput
             {...p}
@@ -85,29 +87,30 @@ function RecordSaleBody({ onDone }: { onDone: () => void }) {
         )}
       </Field>
 
-      <Field label="Note (optional)">
+      <Field label={t("record.note")}>
         {(p) => (
           <TextInput
             {...p}
             value={note}
             maxLength={80}
             onChange={(e) => setNote(e.target.value)}
-            placeholder={kind === "cash" ? "e.g. Rice 5kg, Oil 2L" : "e.g. Weekly stock from wholesaler"}
+            placeholder={t(kind === "cash" ? "record.notePlaceholderCash" : "record.notePlaceholderExpense")}
           />
         )}
       </Field>
 
       <ActionButton type="submit" className="h-12 text-base">
-        Save {kind === "cash" ? "sale" : "expense"}
+        {t(kind === "cash" ? "record.saveSale" : "record.saveExpense")}
       </ActionButton>
     </form>
   );
 }
 
 export function RecordSaleDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const { t } = useI18n();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Record Sale" description="Add a cash sale or an expense to your ledger.">
+      <DialogContent title={t("record.title")} description={t("record.desc")}>
         <RecordSaleBody onDone={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>

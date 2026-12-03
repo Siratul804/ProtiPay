@@ -6,6 +6,7 @@ import { CircleHelp, FileDown, RotateCcw, Share2, ShieldCheck, Store, type Lucid
 import { useDashboard } from "@/components/dashboard/DashboardProvider";
 import { ActionButton } from "@/components/dashboard/form";
 import { useGoToProfileTab } from "@/components/dashboard/useProfileNav";
+import { useI18n } from "@/components/i18n/LanguageProvider";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { transactionsInPeriod } from "@/lib/dashboard/analytics";
 import { downloadText, shareOrCopy } from "@/lib/dashboard/browser";
@@ -14,6 +15,7 @@ import { transactionsToCsv } from "@/lib/dashboard/export";
 function MoreBody({ onClose }: { onClose: () => void }) {
   const goToTab = useGoToProfileTab();
   const { transactions, merchant, resetDemo, toast } = useDashboard();
+  const { t } = useI18n();
   const [confirmReset, setConfirmReset] = useState(false);
 
   const go = (tab: "store" | "security" | "help") => {
@@ -23,49 +25,49 @@ function MoreBody({ onClose }: { onClose: () => void }) {
 
   const items: { label: string; icon: LucideIcon; onClick: () => void }[] = [
     {
-      label: "Download statement",
+      label: t("more.statement"),
       icon: FileDown,
       onClick: () => {
         downloadText(transactionsToCsv(transactionsInPeriod(transactions, "month")), "protipay-statement-nov-2026.csv", "text/csv");
-        toast("Statement downloaded");
+        toast(t("more.statementDone"));
       },
     },
     {
-      label: "Share my store",
+      label: t("more.shareStore"),
       icon: Share2,
       onClick: async () => {
         const r = await shareOrCopy({
           title: `${merchant.storeName} · ProtiPay`,
-          text: `Pay ${merchant.storeName} with ProtiPay. Merchant ID: ${merchant.merchantId}`,
+          text: t("qr.share", { store: merchant.storeName, id: merchant.merchantId }),
         });
-        if (r === "copied") toast("Store details copied to clipboard", "info");
+        if (r === "copied") toast(t("more.shareCopied"), "info");
       },
     },
-    { label: "Store details", icon: Store, onClick: () => go("store") },
-    { label: "Security", icon: ShieldCheck, onClick: () => go("security") },
-    { label: "Help & Support", icon: CircleHelp, onClick: () => go("help") },
-    { label: "Reset demo data", icon: RotateCcw, onClick: () => setConfirmReset(true) },
+    { label: t("more.storeDetails"), icon: Store, onClick: () => go("store") },
+    { label: t("more.security"), icon: ShieldCheck, onClick: () => go("security") },
+    { label: t("more.help"), icon: CircleHelp, onClick: () => go("help") },
+    { label: t("more.reset"), icon: RotateCcw, onClick: () => setConfirmReset(true) },
   ];
 
   if (confirmReset) {
     return (
       <div className="flex flex-col gap-4 animate-pop-in">
         <p className="text-deep-cobalt">
-          This removes sales you recorded, profile edits and notification changes, and restores the original demo data.
+          {t("demo.resetWarn")}
         </p>
         <div className="grid grid-cols-2 gap-3">
           <ActionButton variant="secondary" onClick={() => setConfirmReset(false)}>
-            Cancel
+            {t("common.cancel")}
           </ActionButton>
           <ActionButton
             variant="danger"
             onClick={() => {
               resetDemo();
-              toast("Demo data reset", "info");
+              toast(t("demo.resetDone"), "info");
               onClose();
             }}
           >
-            Reset
+            {t("common.reset")}
           </ActionButton>
         </div>
       </div>
@@ -90,9 +92,10 @@ function MoreBody({ onClose }: { onClose: () => void }) {
 }
 
 export function MoreDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const { t } = useI18n();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="More" description="Other tools for your business.">
+      <DialogContent title={t("more.title")} description={t("more.desc")}>
         <MoreBody onClose={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>

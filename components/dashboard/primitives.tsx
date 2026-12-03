@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from
 import { ArrowDown, ArrowUp, Banknote, ChevronDown, ReceiptText, ScanLine, type LucideIcon } from "lucide-react";
 
 import type { PaymentStatus, PaymentType } from "@/lib/constants/dashboard";
-import { PERIOD_OPTIONS, type Period } from "@/lib/dashboard/analytics";
-import { formatTaka } from "@/lib/format";
+import { useI18n } from "@/components/i18n/LanguageProvider";
+import { PERIODS, type Period } from "@/lib/dashboard/analytics";
 import { cn } from "@/lib/utils";
 
 /** White rounded surface used by every dashboard block. */
@@ -52,6 +52,7 @@ export function IconTile({
 
 /** "↑ +12%" pill; negative values render in orange. */
 export function TrendBadge({ change, pill = false, className }: { change: number; pill?: boolean; className?: string }) {
+  const { fmt } = useI18n();
   const up = change >= 0;
   const Arrow = up ? ArrowUp : ArrowDown;
   return (
@@ -65,12 +66,13 @@ export function TrendBadge({ change, pill = false, className }: { change: number
     >
       <Arrow className="size-4" strokeWidth={2.5} />
       {up ? "+" : "−"}
-      {Math.abs(change)}%
+      {fmt.num(Math.abs(change))}%
     </span>
   );
 }
 
 export function StatusBadge({ status }: { status: PaymentStatus }) {
+  const { t } = useI18n();
   const received = status === "received";
   return (
     <span
@@ -80,7 +82,7 @@ export function StatusBadge({ status }: { status: PaymentStatus }) {
       )}
     >
       <span className={cn("size-1.5 rounded-full", received ? "bg-success" : "animate-pulse bg-amber-500")} />
-      {received ? "Received" : "Pending"}
+      {received ? t("status.received") : t("status.pending")}
     </span>
   );
 }
@@ -90,6 +92,7 @@ const prefersReducedMotion = () =>
 
 /** Taka amount that counts smoothly to its new value when it changes. */
 export function AnimatedTaka({ value, className }: { value: number; className?: string }) {
+  const { fmt } = useI18n();
   const [shown, setShown] = useState(value);
   const fromRef = useRef(value);
 
@@ -116,7 +119,7 @@ export function AnimatedTaka({ value, className }: { value: number; className?: 
     return () => cancelAnimationFrame(raf);
   }, [value]);
 
-  return <span className={cn("tabular-nums", className)}>{formatTaka(shown)}</span>;
+  return <span className={cn("tabular-nums", className)}>{fmt.taka(shown)}</span>;
 }
 
 /** Native select styled as a pill — accessible and great on phones. */
@@ -125,7 +128,7 @@ export function PeriodSelect({
   onChange,
   icon,
   className,
-  label = "Time period",
+  label,
 }: {
   value: Period;
   onChange: (p: Period) => void;
@@ -133,11 +136,12 @@ export function PeriodSelect({
   className?: string;
   label?: string;
 }) {
+  const { t } = useI18n();
   return (
     <div className={cn("relative inline-flex", className)}>
       {icon && <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">{icon}</span>}
       <select
-        aria-label={label}
+        aria-label={label ?? t("period.label")}
         value={value}
         onChange={(e) => onChange(e.target.value as Period)}
         className={cn(
@@ -145,9 +149,9 @@ export function PeriodSelect({
           icon && "pl-11"
         )}
       >
-        {PERIOD_OPTIONS.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
+        {PERIODS.map((p) => (
+          <option key={p} value={p}>
+            {t(`period.${p}`)}
           </option>
         ))}
       </select>

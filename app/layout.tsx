@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
 
 import "./globals.css";
 
@@ -8,6 +8,15 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-plus-jakarta",
   display: "swap",
+});
+
+/** Bangla glyphs for the dashboard's Bangla mode. Not preloaded: it only downloads when Bangla text appears. */
+const hindSiliguri = Hind_Siliguri({
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-bangla",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -22,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={plusJakartaSans.variable} data-scroll-behavior="smooth">
+    <html lang="en" className={`${plusJakartaSans.variable} ${hindSiliguri.variable}`} data-scroll-behavior="smooth">
       <body className="min-h-screen bg-white text-[#172B4D] antialiased">
         {children}
       </body>

@@ -1,11 +1,13 @@
 import { PAYMENT_TYPE_LABELS, type Merchant, type Transaction } from "@/lib/constants/dashboard";
-import { formatDateTime, formatTaka } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
+import type { MessageKey } from "@/lib/i18n/messages";
 
 const esc = (v: string | number) => {
   const s = String(v);
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
+/** CSV export stays in English with plain numbers so spreadsheets and accounting tools can read it. */
 export function transactionsToCsv(rows: Transaction[]) {
   const header = ["Reference ID", "Date & Time", "Type", "Direction", "Amount (BDT)", "Status", "Note"];
   const lines = rows.map((t) =>
@@ -16,21 +18,32 @@ export function transactionsToCsv(rows: Transaction[]) {
   return [header.join(","), ...lines].join("\n");
 }
 
-export function receiptText(t: Transaction, merchant: Merchant) {
+/** Plain-text receipt in the current language. */
+export function receiptText(
+  t: Transaction,
+  merchant: Merchant,
+  i18n: {
+    t: (key: MessageKey) => string;
+    fmt: { taka: (n: number) => string; dateTime: (iso: string) => string };
+    note: (t: Transaction) => string | undefined;
+  }
+) {
+  const { t: tr, fmt } = i18n;
+  const note = i18n.note(t);
   return [
-    "ProtiPay — Payment Receipt",
+    tr("receipt.title"),
     "==========================",
-    `Store:        ${merchant.storeName}`,
-    `Merchant ID:  ${merchant.merchantId}`,
+    `${tr("sheet.store")}: ${merchant.storeName}`,
+    `${tr("receipt.merchantId")}: ${merchant.merchantId}`,
     "",
-    `Reference ID: ${t.id}`,
-    `Date & Time:  ${formatDateTime(t.timestamp)}`,
-    `Type:         ${PAYMENT_TYPE_LABELS[t.type]}`,
-    `Amount:       ${t.direction === "out" ? "-" : ""}${formatTaka(t.amount)}`,
-    `Status:       ${t.status === "received" ? "Received" : "Pending settlement"}`,
-    t.note ? `Note:         ${t.note}` : "",
+    `${tr("sheet.ref")}: ${t.id}`,
+    `${tr("sheet.date")}: ${fmt.dateTime(t.timestamp)}`,
+    `${tr("receipt.type")}: ${tr(`ptype.${t.type}`)}`,
+    `${tr("receipt.amount")}: ${t.direction === "out" ? "-" : ""}${fmt.taka(t.amount)}`,
+    `${tr("receipt.status")}: ${t.status === "received" ? tr("status.received") : tr("receipt.pending")}`,
+    note ? `${tr("sheet.note")}: ${note}` : "",
     "",
-    "Thank you for using ProtiPay.",
+    tr("receipt.thanks"),
   ]
     .filter((l, i, a) => !(l === "" && a[i - 1] === ""))
     .join("\n");

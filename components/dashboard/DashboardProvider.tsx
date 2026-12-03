@@ -9,6 +9,7 @@ import {
   MOCK_NOW,
   type AppNotification,
   type Merchant,
+  type NotificationKey,
   type NotificationKind,
   type SecuritySettings,
   type Transaction,
@@ -17,7 +18,8 @@ import { clearStorage, readStorage, writeStorage } from "@/lib/dashboard/browser
 import { NEXT_TXN_NUMBER, formatTxnId, generateTransactions } from "@/lib/dashboard/generate";
 import { toLocalIso } from "@/lib/format";
 
-const STORAGE_KEY = "protipay-demo-v1";
+// v2: notifications store message keys instead of English text.
+const STORAGE_KEY = "protipay-demo-v2";
 const GENERATED = generateTransactions();
 
 /* ---------------- state ---------------- */
@@ -105,7 +107,7 @@ interface DashboardContextValue {
   addTransaction: (t: Omit<Transaction, "id" | "timestamp">) => Transaction;
   updateMerchant: (patch: Partial<Merchant>) => void;
   updateSecurity: (patch: Partial<SecuritySettings>) => void;
-  notify: (kind: NotificationKind, title: string, body: string) => void;
+  notify: (kind: NotificationKind, key: NotificationKey, params?: AppNotification["params"]) => void;
   markRead: (id: string) => void;
   markAllRead: () => void;
   clearNotifications: () => void;
@@ -171,10 +173,10 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     [state.nextNumber]
   );
 
-  const notify = useCallback((kind: NotificationKind, title: string, body: string) => {
+  const notify = useCallback((kind: NotificationKind, key: NotificationKey, params?: AppNotification["params"]) => {
     dispatch({
       type: "notify",
-      notification: { id: `n${Date.now()}`, kind, title, body, timestamp: nowTimestamp(), read: false },
+      notification: { id: `n${Date.now()}`, kind, key, params, timestamp: nowTimestamp(), read: false },
     });
   }, []);
 

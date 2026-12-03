@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
+import { useI18n } from "@/components/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 
 /** Timings (ms) — keep in sync with the `.splash*` keyframes in app/globals.css. */
@@ -20,6 +21,7 @@ const REDUCED_EXIT_AT = 700;
  */
 export function SplashScreen() {
   const [phase, setPhase] = useState<"show" | "exit" | "done">("show");
+  const { t } = useI18n();
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -38,7 +40,7 @@ export function SplashScreen() {
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading ProtiPay"
+      aria-label={t("splash.label")}
       className={cn("splash", phase === "exit" && "splash--exit")}
     >
       <div className="splash__glow" aria-hidden />
@@ -59,14 +61,14 @@ export function SplashScreen() {
           />
         </div>
 
-        <p className="splash__tagline">Your business, more than payments</p>
+        <p className="splash__tagline">{t("splash.tagline")}</p>
 
         <div className="splash__progress" aria-hidden>
           <span className="splash__progress-fill" />
         </div>
       </div>
 
-      <span className="sr-only">Loading your dashboard…</span>
+      <span className="sr-only">{t("splash.loading")}</span>
     </div>
   );
 }

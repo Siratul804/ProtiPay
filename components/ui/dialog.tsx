@@ -4,6 +4,7 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
+import { useI18n } from "@/components/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 
 const Dialog = DialogPrimitive.Root;
@@ -23,6 +24,7 @@ function DialogContent({
   title: React.ReactNode;
   description?: React.ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-deep-cobalt/40 backdrop-blur-[2px] data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
@@ -47,7 +49,7 @@ function DialogContent({
         {children}
         <DialogPrimitive.Close className="absolute right-3 top-3 grid size-11 place-items-center rounded-full text-deep-cobalt/60 transition-colors hover:bg-canvas hover:text-deep-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal">
           <X className="size-5" />
-          <span className="sr-only">Close</span>
+          <span className="sr-only">{t("common.close")}</span>
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>

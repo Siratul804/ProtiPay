@@ -1,6 +1,6 @@
 "use client";
 
-import { formatCompact, formatTaka } from "@/lib/format";
+import { useI18n } from "@/components/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 
 export interface BarDatum {
@@ -39,6 +39,7 @@ export function BarChart({
   hidden?: number[];
   className?: string;
 }) {
+  const { t, fmt } = useI18n();
   const visible = (vals: number[]) => vals.map((v, j) => (hidden.includes(j) ? 0 : v));
   const max = Math.max(0, ...data.map((d) => visible(d.values).reduce((a, b) => a + b, 0)));
   const ticks = niceTicks(max);
@@ -47,10 +48,10 @@ export function BarChart({
   return (
     <div className={cn("flex h-52 gap-3", className)}>
       {/* y-axis */}
-      <div className="flex w-9 flex-col-reverse justify-between pb-6 text-right text-xs text-muted-foreground">
-        {ticks.map((t) => (
-          <span key={t} className="-translate-y-1/2 leading-none first:translate-y-1/2">
-            {formatCompact(t)}
+      <div className="flex min-w-9 flex-col-reverse whitespace-nowrap justify-between pb-6 text-right text-xs text-muted-foreground">
+        {ticks.map((tick) => (
+          <span key={tick} className="-translate-y-1/2 leading-none first:translate-y-1/2">
+            {fmt.compact(tick)}
           </span>
         ))}
       </div>
@@ -58,8 +59,8 @@ export function BarChart({
       <div className="relative flex min-w-0 flex-1 flex-col">
         {/* gridlines */}
         <div aria-hidden className="absolute inset-x-0 top-0 bottom-6 flex flex-col justify-between">
-          {ticks.map((t) => (
-            <span key={t} className="border-t border-border/70" />
+          {ticks.map((tick) => (
+            <span key={tick} className="border-t border-border/70" />
           ))}
         </div>
 
@@ -75,7 +76,7 @@ export function BarChart({
                 key={d.label}
                 tabIndex={0}
                 className="group relative flex h-full min-w-0 flex-1 cursor-default flex-col justify-end rounded-t-md outline-none focus-visible:ring-2 focus-visible:ring-royal"
-                aria-label={`${d.label}: ${formatTaka(total)}`}
+                aria-label={`${d.label}: ${fmt.taka(total)}`}
               >
                 <span
                   className={cn(
@@ -85,10 +86,10 @@ export function BarChart({
                   style={{ bottom: `calc(${top ? (total / top) * 100 : 0}% + 6px)` }}
                 >
                   {d.label}
-                  <span className="ml-2 text-white/80">{formatTaka(total)}</span>
+                  <span className="ml-2 text-white/80">{fmt.taka(total)}</span>
                   {variant === "stacked" && !hidden.length && (
                     <span className="block text-[11px] font-medium text-white/70">
-                      QR {formatTaka(d.values[0])} · Cash {formatTaka(d.values[1] ?? 0)}
+                      {t("chart.qr")} {fmt.taka(d.values[0])} · {t("chart.cash")} {fmt.taka(d.values[1] ?? 0)}
                     </span>
                   )}
                 </span>

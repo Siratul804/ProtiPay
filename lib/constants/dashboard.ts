@@ -36,11 +36,25 @@ export interface Merchant {
 
 export type NotificationKind = "payment" | "settlement" | "offer" | "report" | "security";
 
+/** Which message to show; text lives in lib/i18n/messages.ts as `notif.<key>.title|body`. */
+export type NotificationKey =
+  | "settled"
+  | "loanEligible"
+  | "weeklyReport"
+  | "paymentReceived"
+  | "loanSubmitted"
+  | "pinChanged"
+  | "ticket";
+
+/**
+ * Notifications store a message key plus raw values (not rendered text), so they show
+ * in whichever language is active. `amount` is formatted as Taka; `topic` is a help-topic key.
+ */
 export interface AppNotification {
   id: string;
   kind: NotificationKind;
-  title: string;
-  body: string;
+  key: NotificationKey;
+  params?: Record<string, string | number>;
   timestamp: string;
   read: boolean;
 }
@@ -49,7 +63,8 @@ export interface Device {
   id: string;
   name: string;
   location: string;
-  lastActive: string;
+  /** 0 = active now */
+  lastSeenHours: number;
   current?: boolean;
 }
 
@@ -96,30 +111,9 @@ export const PAYMENT_TYPE_LABELS: Record<PaymentType, string> = {
 };
 
 export const INITIAL_NOTIFICATIONS: AppNotification[] = [
-  {
-    id: "n2",
-    kind: "settlement",
-    title: "Settlement completed",
-    body: "Yesterday's QR payments were settled to your bKash account.",
-    timestamp: "2026-11-30T09:00:00",
-    read: false,
-  },
-  {
-    id: "n3",
-    kind: "offer",
-    title: "You're eligible for a loan",
-    body: "Based on your sales this month, you can apply for working capital. Open Loan & Credit on Home.",
-    timestamp: "2026-11-29T12:00:00",
-    read: false,
-  },
-  {
-    id: "n4",
-    kind: "report",
-    title: "Weekly report is ready",
-    body: "Your sales grew compared to last week. Open Insights to see details.",
-    timestamp: "2026-11-24T08:00:00",
-    read: true,
-  },
+  { id: "n2", kind: "settlement", key: "settled", timestamp: "2026-11-30T09:00:00", read: false },
+  { id: "n3", kind: "offer", key: "loanEligible", timestamp: "2026-11-29T12:00:00", read: false },
+  { id: "n4", kind: "report", key: "weeklyReport", timestamp: "2026-11-24T08:00:00", read: true },
 ];
 
 export const INITIAL_SECURITY: SecuritySettings = {
@@ -127,9 +121,9 @@ export const INITIAL_SECURITY: SecuritySettings = {
   loginAlerts: true,
   paymentSounds: true,
   devices: [
-    { id: "d1", name: "Chrome on Windows", location: "Dhaka, BD", lastActive: "Active now", current: true },
-    { id: "d2", name: "ProtiPay app · Android", location: "Dhaka, BD", lastActive: "2 hours ago" },
-    { id: "d3", name: "Safari on iPhone", location: "Gazipur, BD", lastActive: "5 days ago" },
+    { id: "d1", name: "Chrome on Windows", location: "Dhaka, BD", lastSeenHours: 0, current: true },
+    { id: "d2", name: "ProtiPay app · Android", location: "Dhaka, BD", lastSeenHours: 2 },
+    { id: "d3", name: "Safari on iPhone", location: "Gazipur, BD", lastSeenHours: 120 },
   ],
 };
 

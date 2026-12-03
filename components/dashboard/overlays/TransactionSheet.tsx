@@ -6,10 +6,9 @@ import { Clock3, Copy, Download, X } from "lucide-react";
 import { useDashboard } from "@/components/dashboard/DashboardProvider";
 import { ActionButton } from "@/components/dashboard/form";
 import { IconTile, PAYMENT_TYPE_ICONS, StatusBadge } from "@/components/dashboard/primitives";
-import { PAYMENT_TYPE_LABELS } from "@/lib/constants/dashboard";
 import { copyText, downloadText } from "@/lib/dashboard/browser";
 import { receiptText } from "@/lib/dashboard/export";
-import { formatDateTime, formatTaka } from "@/lib/format";
+import { useI18n } from "@/components/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 
 /**
@@ -17,6 +16,8 @@ import { cn } from "@/lib/utils";
  */
 export function TransactionSheet() {
   const { selectedTxn: t, openTransaction, merchant, toast } = useDashboard();
+  const i18n = useI18n();
+  const { t: tr, fmt, note, settle } = i18n;
 
   return (
     <SheetPrimitive.Root open={!!t} onOpenChange={(o) => !o && openTransaction(null)}>
@@ -26,23 +27,23 @@ export function TransactionSheet() {
           {t && (
             <>
               <div className="flex items-center justify-between">
-                <SheetPrimitive.Title className="text-lg font-bold text-deep-cobalt">Transaction details</SheetPrimitive.Title>
+                <SheetPrimitive.Title className="text-lg font-bold text-deep-cobalt">{tr("sheet.title")}</SheetPrimitive.Title>
                 <SheetPrimitive.Close className="-mr-2 grid size-11 place-items-center rounded-full text-deep-cobalt/60 hover:bg-canvas hover:text-deep-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal">
                   <X className="size-5" />
-                  <span className="sr-only">Close</span>
+                  <span className="sr-only">{tr("common.close")}</span>
                 </SheetPrimitive.Close>
               </div>
               <SheetPrimitive.Description className="sr-only">
-                {PAYMENT_TYPE_LABELS[t.type]} {t.id}
+                {tr(`ptype.${t.type}`)} {t.id}
               </SheetPrimitive.Description>
 
               <div className="mt-6 flex flex-col items-center rounded-3xl bg-canvas p-6 text-center">
                 <IconTile icon={PAYMENT_TYPE_ICONS[t.type]} tone={t.direction === "out" ? "orange" : "blue"} />
                 <p className={cn("mt-4 text-4xl font-extrabold tabular-nums", t.direction === "out" ? "text-tangerine-ink" : "text-deep-cobalt")}>
                   {t.direction === "out" ? "−" : ""}
-                  {formatTaka(t.amount)}
+                  {fmt.taka(t.amount)}
                 </p>
-                <p className="mt-1 font-medium text-muted-foreground">{PAYMENT_TYPE_LABELS[t.type]}</p>
+                <p className="mt-1 font-medium text-muted-foreground">{tr(`ptype.${t.type}`)}</p>
                 <div className="mt-3">
                   <StatusBadge status={t.status} />
                 </div>
@@ -51,17 +52,17 @@ export function TransactionSheet() {
               {t.status === "pending" && (
                 <p className="mt-4 flex items-start gap-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-800">
                   <Clock3 className="mt-0.5 size-4 shrink-0" />
-                  This QR payment will be settled to your {merchant.settlementMethod} account tonight.
+                  {tr("sheet.pendingNote", { method: settle(merchant.settlementMethod) })}
                 </p>
               )}
 
               <dl className="mt-6 divide-y divide-border text-[15px]">
                 {[
-                  ["Reference ID", t.id],
-                  ["Date & Time", formatDateTime(t.timestamp)],
-                  ["Direction", t.direction === "in" ? "Money in" : "Money out"],
-                  ["Store", merchant.storeName],
-                  ...(t.note ? [["Note", t.note]] : []),
+                  [tr("sheet.ref"), t.id],
+                  [tr("sheet.date"), fmt.dateTime(t.timestamp)],
+                  [tr("sheet.direction"), t.direction === "in" ? tr("sheet.in") : tr("sheet.out")],
+                  [tr("sheet.store"), merchant.storeName],
+                  ...(t.note ? [[tr("sheet.note"), note(t) ?? t.note]] : []),
                 ].map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 py-3">
                     <dt className="text-muted-foreground">{k}</dt>
@@ -73,17 +74,17 @@ export function TransactionSheet() {
               <div className="mt-auto grid grid-cols-2 gap-3 pt-6">
                 <ActionButton
                   variant="secondary"
-                  onClick={async () => toast((await copyText(t.id)) ? "Reference ID copied" : "Couldn't copy", "info")}
+                  onClick={async () => toast((await copyText(t.id)) ? tr("sheet.copied") : tr("common.copyFailed"), "info")}
                 >
-                  <Copy className="size-4" /> Copy ID
+                  <Copy className="size-4" /> {tr("sheet.copyId")}
                 </ActionButton>
                 <ActionButton
                   onClick={() => {
-                    downloadText(receiptText(t, merchant), `receipt-${t.id}.txt`);
-                    toast("Receipt downloaded");
+                    downloadText(receiptText(t, merchant, i18n), `receipt-${t.id}.txt`);
+                    toast(tr("sheet.receiptDone"));
                   }}
                 >
-                  <Download className="size-4" /> Receipt
+                  <Download className="size-4" /> {tr("sheet.receipt")}
                 </ActionButton>
               </div>
             </>

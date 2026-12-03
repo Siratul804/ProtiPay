@@ -1,31 +1,10 @@
 import { MOCK_NOW, type Transaction } from "@/lib/constants/dashboard";
-import { formatDayMonth, formatHour } from "@/lib/format";
+import { formatDayMonth, formatHour, type Lang } from "@/lib/format";
 
 export type Period = "today" | "week" | "month";
 
-export const PERIOD_OPTIONS: { value: Period; label: string }[] = [
-  { value: "today", label: "Today" },
-  { value: "week", label: "This Week" },
-  { value: "month", label: "This Month" },
-];
-
-export const PERIOD_LABELS: Record<Period, string> = {
-  today: "Today",
-  week: "This Week",
-  month: "This Month",
-};
-
-export const COMPARE_LABELS: Record<Period, string> = {
-  today: "vs. yesterday",
-  week: "vs. last week",
-  month: "vs. last month",
-};
-
-export const SUMMARY_TITLES: Record<Period, string> = {
-  today: "Today's Summary",
-  week: "Weekly Summary",
-  month: "Monthly Summary",
-};
+/** Period choices, in display order. Labels live in lib/i18n/messages.ts (`period.*`, `compare.*`, `summary.*`). */
+export const PERIODS: Period[] = ["today", "week", "month"];
 
 interface Range {
   start: Date;
@@ -124,7 +103,7 @@ export interface SeriesPoint {
 }
 
 /** Hourly buckets for Today, daily buckets for This Week / This Month (incoming sales only). */
-export function salesSeries(transactions: Transaction[], period: Period): SeriesPoint[] {
+export function salesSeries(transactions: Transaction[], period: Period, lang: Lang = "en"): SeriesPoint[] {
   const { current } = periodRanges(period);
   const incoming = transactions.filter((t) => t.direction === "in" && inRange(t, current));
 
@@ -137,7 +116,7 @@ export function salesSeries(transactions: Transaction[], period: Period): Series
     return hours.map((h) => {
       const inHour = incoming.filter((t) => new Date(t.timestamp).getHours() === h);
       return {
-        label: formatHour(h),
+        label: formatHour(h, lang),
         qr: inHour.filter((t) => t.type === "qr").reduce((s, t) => s + t.amount, 0),
         cash: inHour.filter((t) => t.type === "cash").reduce((s, t) => s + t.amount, 0),
       };
@@ -149,7 +128,7 @@ export function salesSeries(transactions: Transaction[], period: Period): Series
     const key = d.toDateString();
     const onDay = incoming.filter((t) => new Date(t.timestamp).toDateString() === key);
     points.push({
-      label: formatDayMonth(d),
+      label: formatDayMonth(d, lang),
       qr: onDay.filter((t) => t.type === "qr").reduce((s, t) => s + t.amount, 0),
       cash: onDay.filter((t) => t.type === "cash").reduce((s, t) => s + t.amount, 0),
     });
