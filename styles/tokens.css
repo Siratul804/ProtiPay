@@ -21,3 +21,13 @@
   --ring: #345c9c;
   --radius: 0.625rem;
 }
+
+:root {
+  /* Merchant dashboard */
+  --protipay-royal: #1f4fa3;
+  --protipay-navy: #0f2f6b;
+  --protipay-canvas: #f3f6fb;
+  --protipay-success: #137a3a;
+  /* Darker tangerine for text/icons on light surfaces (WCAG AA 5.2:1 on white). */
+  --protipay-tangerine-ink: #c2410c;
+}
