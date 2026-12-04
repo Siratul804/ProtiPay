@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { BarChart3, FileText, Layers, LayoutGrid, ScanLine, Smartphone, Store, type LucideIcon } from "lucide-react";
+import { BarChart3, FileCheck2, FileText, LayoutGrid, ScanLine, Smartphone, Store, type LucideIcon } from "lucide-react";
 
 import { StoreBadgeButton } from "@/components/common/StoreBadgeButton";
 import { BarChart } from "@/components/dashboard/BarChart";
@@ -27,7 +27,7 @@ const QUICK_ACTIONS: QuickAction[] = [
   { label: "home.quick.record", icon: Store, dialog: "record" },
   { label: "home.quick.ledger", icon: FileText, href: "/payments#history" },
   { label: "home.quick.reports", icon: BarChart3, href: "/insights" },
-  { label: "home.quick.loan", icon: Layers, dialog: "loan" },
+  { label: "home.quick.passport", icon: FileCheck2, href: "/profile#financial-passport" },
   { label: "home.quick.more", icon: LayoutGrid, dialog: "more" },
 ];
 

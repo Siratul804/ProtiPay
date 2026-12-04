@@ -1,11 +1,12 @@
 "use client";
 
 import { useRef } from "react";
-import { CircleHelp, Copy, LogOut, Pencil, ShieldCheck, Store, Trash2, UserRound, type LucideIcon } from "lucide-react";
+import { CircleHelp, Copy, FileCheck2, LogOut, Pencil, ShieldCheck, Store, Trash2, UserRound, type LucideIcon } from "lucide-react";
 
 import { useDashboard } from "@/components/dashboard/DashboardProvider";
 import { Storefront } from "@/components/dashboard/illustrations";
 import { HelpTab, ProfileInfoTab, SecurityTab, StoreDetailsTab } from "@/components/dashboard/profile/ProfileTabs";
+import { FinancialPassportView } from "@/components/dashboard/views/FinancialPassportView";
 import { useGoToProfileTab, useProfileTab } from "@/components/dashboard/useProfileNav";
 import { useI18n } from "@/components/i18n/LanguageProvider";
 import type { ProfileTab } from "@/lib/constants/dashboard";
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils";
 const MENU: { tab: ProfileTab; icon: LucideIcon }[] = [
   { tab: "profile", icon: UserRound },
   { tab: "store", icon: Store },
+  { tab: "financial-passport", icon: FileCheck2 },
   { tab: "security", icon: ShieldCheck },
   { tab: "help", icon: CircleHelp },
 ];
@@ -142,6 +144,7 @@ export function ProfileView() {
         </div>
         {tab === "profile" && <ProfileInfoTab />}
         {tab === "store" && <StoreDetailsTab />}
+        {tab === "financial-passport" && <FinancialPassportView />}
         {tab === "security" && <SecurityTab />}
         {tab === "help" && <HelpTab />}
       </div>

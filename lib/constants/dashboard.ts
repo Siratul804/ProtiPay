@@ -134,5 +134,5 @@ export const DASHBOARD_NAV = [
   { href: "/profile", label: "Profile", icon: "profile" },
 ] as const;
 
-export const PROFILE_TABS = ["profile", "store", "security", "help"] as const;
+export const PROFILE_TABS = ["profile", "store", "financial-passport", "security", "help"] as const;
 export type ProfileTab = (typeof PROFILE_TABS)[number];
