@@ -17,6 +17,7 @@
 - [System architecture](#-system-architecture)
 - [Try the prototype](#-try-the-prototype)
 - [AI, APIs, and libraries](#-ai-apis-and-libraries)
+- [AI tools and contributors](#ai-tools-and-contributors)
 - [Project structure](#-project-structure)
 - [Prototype limits](#-prototype-limits)
 
@@ -242,6 +243,19 @@ For a future AI integration, the planned approach is:
 - **Integration boundary:** Call the provider from the Node.js API through a replaceable adapter. Keep API keys on the server and never expose them in browser code.
 
 No OpenAI SDK or API key is required to run this prototype. The QR screen is also a visual demo: its QR-style graphic is not a scannable payment code, and simulated payments do not move money.
+
+<a id="ai-tools-and-contributors"></a>
+
+## 🤝 AI tools and contributors
+
+The team used AI tools to support coding and image creation.
+
+| Activity | Team member | AI tool |
+| :--- | :--- | :--- |
+| Coding | [@siratul804](https://github.com/siratul804) | GitHub Copilot |
+| Coding | [@yunuszoro46-sketch](https://github.com/yunuszoro46-sketch) | Claude |
+| Coding | [@AsTeriaa09](https://github.com/AsTeriaa09) | Antigravity |
+| Image creation | — | ChatGPT |
 
 ## 🗂️ Project structure
 
