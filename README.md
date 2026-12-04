@@ -11,7 +11,7 @@
 ## 📖 Contents
 
 - [Project overview](#-project-overview)
-- [Product preview](#-product-preview)
+- [Product preview](#product-preview)
 - [Features](#-features)
 - [Technology](#-technology)
 - [System architecture](#-system-architecture)
@@ -30,24 +30,37 @@ The interface supports **English and বাংলা (Bangla)** and is designed 
 
 > **Try it online:** [proti-pay.vercel.app](https://proti-pay.vercel.app/)
 
+<a id="product-preview"></a>
+
 ## 🖼️ Product preview
 
 ### Landing Page
 
 ![ProtiPay landing page](public/readme/Screenshot%202026-12-04%20at%208.22.32%E2%80%AFPM.png)
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="public/readme/Screenshot%202026-12-04%20at%208.22.42%E2%80%AFPM.png" alt="How ProtiPay works: record sales, build a financial passport, and get financial access" width="100%" />
-      <br /><strong>How it works</strong>
-    </td>
-    <td align="center" width="50%">
-      <img src="public/readme/Screenshot%202026-12-04%20at%208.22.55%E2%80%AFPM.png" alt="ProtiPay pricing for small merchants, larger merchants, and financial partners" width="100%" />
-      <br /><strong>Pricing </strong>
-    </td>
-  </tr>
-</table>
+[//]: # (<table>)
+
+[//]: # (  <tr>)
+
+[//]: # (    <td align="center" width="50%">)
+
+[//]: # (      <img src="public/readme/Screenshot%202026-12-04%20at%208.22.42%E2%80%AFPM.png" alt="How ProtiPay works: record sales, build a financial passport, and get financial access" width="100%" />)
+
+[//]: # (      <br /><strong>How it works</strong>)
+
+[//]: # (    </td>)
+
+[//]: # (    <td align="center" width="50%">)
+
+[//]: # (      <img src="public/readme/Screenshot%202026-12-04%20at%208.22.55%E2%80%AFPM.png" alt="ProtiPay pricing for small merchants, larger merchants, and financial partners" width="100%" />)
+
+[//]: # (      <br /><strong>Pricing </strong>)
+
+[//]: # (    </td>)
+
+[//]: # (  </tr>)
+
+[//]: # (</table>)
 
 ### Merchant app
 
