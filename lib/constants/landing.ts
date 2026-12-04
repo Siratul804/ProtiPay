@@ -72,9 +72,9 @@ export const BRAND_ASSETS = {
 export const NAV_LINKS: NavLinkItem[] = [
   { label: "Home", href: "#home", isActive: true },
   { label: "Features", href: "#features" },
+  { label: "Pricing", href: "#pricing" },
   { label: "For Banks", href: "#for-banks" },
   { label: "For Merchants", href: "#for-merchants" },
-  { label: "About", href: "#about" },
 ];
 
 export const NAV_ACTIONS = {
@@ -364,6 +364,7 @@ export const FOOTER_CONTENT = {
   navigationLinks: [
     { label: "Home", href: "#home" },
     { label: "Features", href: "#features" },
+    { label: "Pricing", href: "#pricing" },
     { label: "How It Works", href: "#how-it-works" },
     { label: "For Merchants", href: "#for-merchants" },
     { label: "For Banks", href: "#for-banks" },

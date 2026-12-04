@@ -7,6 +7,7 @@ import { ForBanksSection } from "@/components/sections/ForBanksSection";
 import { ForMerchantsSection } from "@/components/sections/ForMerchantsSection";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { HowItWorksSection } from "@/components/sections/HowItWorksSection";
+import { PricingSection } from "@/components/sections/PricingSection";
 
 export default function HomePage() {
   return (
@@ -19,7 +20,7 @@ export default function HomePage() {
         <FinancialPictureSection />
         <ForBanksSection />
         <ForMerchantsSection />
-
+        <PricingSection />
         <FaqSection />
       </main>
       <Footer />
