@@ -46,9 +46,9 @@ export function HomeView() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_380px] lg:items-stretch">
         <HeroBanner
-          size="lg"
+          size="sm"
           title={
             <>
               {t("home.hero.line1")}
@@ -57,22 +57,30 @@ export function HomeView() {
             </>
           }
           description={t("home.hero.desc")}
-          illustration={<Storefront withQr withPlant />}
+          illustration={
+            <div className="origin-bottom scale-[0.82]">
+              <Storefront withQr withPlant />
+            </div>
+          }
         />
 
-        <Panel className="flex flex-col justify-center gap-4">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <PanelTitle>{t("home.app.title")}</PanelTitle>
-              <p className="mt-1 text-sm text-muted-foreground">{t("home.app.desc")}</p>
+        <Panel className="flex h-full min-h-38 flex-col justify-center gap-3 p-4 sm:px-5 sm:py-4 lg:h-38">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <PanelTitle className="truncate text-base sm:text-lg">{t("home.app.title")}</PanelTitle>
+              <p className="truncate text-xs text-muted-foreground">{t("home.app.desc")}</p>
             </div>
-            <span className="grid size-14 place-items-center rounded-2xl bg-royal/8 text-royal">
-              <Smartphone className="size-8" strokeWidth={1.5} />
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-royal/8 text-royal">
+              <Smartphone className="size-5" strokeWidth={1.75} />
             </span>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex gap-2.5">
             {STORE_LINKS.map((store) => (
-              <StoreBadgeButton key={store.id} store={store} className="min-w-0 flex-1" />
+              <StoreBadgeButton
+                key={store.id}
+                store={store}
+                className="h-11 min-w-0 flex-1 rounded-xl px-3 py-1.5"
+              />
             ))}
           </div>
         </Panel>

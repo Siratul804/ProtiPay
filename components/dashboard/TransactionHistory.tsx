@@ -15,7 +15,6 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
 
 type TypeFilter = "all" | PaymentType;
-const PAGE_SIZE = 8;
 
 const TYPE_OPTIONS: { value: TypeFilter; label: MessageKey }[] = [
   { value: "all", label: "history.type.all" },
@@ -26,7 +25,7 @@ const TYPE_OPTIONS: { value: TypeFilter; label: MessageKey }[] = [
 
 /**
  * Filterable, searchable, exportable transaction table for the Payments screen.
- * Rows open the transaction details sheet.
+ * Uses a fixed-height vertically scrollable viewport and opens the transaction details sheet on click.
  */
 export function TransactionHistory({
   transactions,
@@ -41,7 +40,6 @@ export function TransactionHistory({
   const { t: tr, fmt, note } = useI18n();
   const [type, setType] = useState<TypeFilter>("all");
   const [query, setQuery] = useState("");
-  const [visible, setVisible] = useState(PAGE_SIZE);
 
   const rows = useMemo(() => {
     const q = normalizeDigits(query).trim().toLowerCase();
@@ -60,16 +58,14 @@ export function TransactionHistory({
     });
   }, [transactions, period, type, query, tr, note]);
 
-  const shown = rows.slice(0, visible);
-
   const exportCsv = () => {
     downloadText(transactionsToCsv(rows), `protipay-transactions-${period}.csv`, "text/csv");
     toast(tr("history.exported", { n: rows.length }));
   };
 
   return (
-    <Panel id="history" className="min-w-0 scroll-mt-6">
-      <div className="flex flex-col gap-4">
+    <Panel id="history" className="flex h-[525px] min-w-0 scroll-mt-6 flex-col xl:h-[510px]">
+      <div className="flex shrink-0 flex-col gap-3.5">
         <div className="flex items-center justify-between gap-3">
           <PanelTitle className="text-xl sm:text-2xl">{tr("history.title")}</PanelTitle>
           <button
@@ -82,22 +78,13 @@ export function TransactionHistory({
           </button>
         </div>
         <div className="flex flex-wrap gap-2.5">
-          <PeriodSelect
-            value={period}
-            onChange={(p) => {
-              onPeriodChange(p);
-              setVisible(PAGE_SIZE);
-            }}
-          />
+          <PeriodSelect value={period} onChange={onPeriodChange} />
           <div className="relative">
             <select
               aria-label={tr("history.typeLabel")}
               className="h-10 cursor-pointer appearance-none rounded-xl border border-border bg-white pl-3.5 pr-9 text-sm font-medium text-deep-cobalt transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
               value={type}
-              onChange={(e) => {
-                setType(e.target.value as TypeFilter);
-                setVisible(PAGE_SIZE);
-              }}
+              onChange={(e) => setType(e.target.value as TypeFilter)}
             >
               {TYPE_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -113,10 +100,7 @@ export function TransactionHistory({
             <input
               type="text"
               value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setVisible(PAGE_SIZE);
-              }}
+              onChange={(e) => setQuery(e.target.value)}
               placeholder={tr("history.searchPlaceholder")}
               className="h-10 w-full rounded-xl border border-border bg-white pl-9 pr-9 text-sm text-deep-cobalt placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-royal"
             />
@@ -134,9 +118,9 @@ export function TransactionHistory({
         </div>
       </div>
 
-      <div className="-mx-2 mt-5 overflow-x-auto">
+      <div className="-mx-2 mt-4 min-h-0 flex-1 overflow-x-auto overflow-y-auto px-2">
         <table className="w-full min-w-[640px] text-left">
-          <thead>
+          <thead className="sticky top-0 z-10">
             <tr className="bg-canvas text-sm text-deep-cobalt">
               <th className="rounded-l-xl px-4 py-3 font-medium">{tr("history.col.date")}</th>
               <th className="px-4 py-3 font-medium">{tr("history.col.type")}</th>
@@ -146,7 +130,7 @@ export function TransactionHistory({
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {shown.map((t) => {
+            {rows.map((t) => {
               const Icon = PAYMENT_TYPE_ICONS[t.type];
               const out = t.direction === "out";
               return (
@@ -195,19 +179,10 @@ export function TransactionHistory({
       </div>
 
       {rows.length > 0 && (
-        <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-between">
+        <div className="mt-3 flex shrink-0 items-center justify-between pt-1">
           <p className="text-sm text-muted-foreground">
-            {tr("history.showing", { shown: shown.length, total: rows.length, period: tr(`period.${period}`) })}
+            {tr("history.showing", { shown: rows.length, total: rows.length, period: tr(`period.${period}`) })}
           </p>
-          {visible < rows.length && (
-            <button
-              type="button"
-              onClick={() => setVisible((v) => v + PAGE_SIZE)}
-              className="rounded-xl bg-canvas px-4 py-2 text-sm font-semibold text-deep-cobalt transition-colors hover:bg-royal/10"
-            >
-              {tr("history.more")}
-            </button>
-          )}
         </div>
       )}
     </Panel>

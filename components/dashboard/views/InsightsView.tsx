@@ -44,19 +44,28 @@ export function InsightsView() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-5 lg:grid-cols-[1fr_320px] lg:items-start">
+      <div className="grid gap-5 lg:grid-cols-[1fr_320px] lg:items-stretch">
         <HeroBanner
           size="sm"
           title={t("insights.hero.title")}
           description={t("insights.hero.desc")}
-          illustration={<GrowthStore />}
+          illustration={
+            <div className="origin-bottom scale-[0.92]">
+              <GrowthStore />
+            </div>
+          }
         />
-        <PeriodSelect
-          value={period}
-          onChange={setPeriod}
-          className="[&_select]:h-16 [&_select]:rounded-2xl [&_select]:border-0 [&_select]:text-base [&_select]:font-semibold [&_select]:shadow-[0_8px_30px_rgba(23,43,77,0.06)] [&>svg]:right-5"
-          icon={<CalendarDays className="size-6 text-royal" strokeWidth={1.75} />}
-        />
+        <Panel className="flex h-full min-h-38 flex-col justify-center gap-2.5 p-4 sm:px-5 sm:py-4 lg:h-38">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {t("period.label")}
+          </span>
+          <PeriodSelect
+            value={period}
+            onChange={setPeriod}
+            className="w-full [&_select]:h-11 [&_select]:rounded-xl [&_select]:border-border [&_select]:text-sm [&_select]:font-semibold [&>svg]:right-4"
+            icon={<CalendarDays className="size-5 text-royal" strokeWidth={1.75} />}
+          />
+        </Panel>
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">
