@@ -17,6 +17,8 @@ export default function HomePage() {
         <FeaturesSection />
         <HowItWorksSection />
         <FinancialPictureSection />
+        <ForBanksSection />
+        <ForMerchantsSection />
 
         <FaqSection />
       </main>
