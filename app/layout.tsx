@@ -23,6 +23,11 @@ export const metadata: Metadata = {
   title: "ProtiPay — Turn Daily Sales into Real Opportunities",
   description:
     "Track payments and cash sales for free, build a verified business profile, and get easier access to loans and financial services.",
+  icons: {
+    icon: [{ url: "/brand/favicon.png", type: "image/png" }],
+    shortcut: "/brand/favicon.png",
+    apple: "/brand/favicon.png",
+  },
 };
 
 export default function RootLayout({

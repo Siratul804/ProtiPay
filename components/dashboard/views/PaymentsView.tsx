@@ -36,31 +36,36 @@ export function PaymentsView() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-5 lg:grid-cols-[1fr_400px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_400px] lg:items-stretch">
         <HeroBanner
+          size="sm"
           title={t("pay.hero.title")}
           description={t("pay.hero.desc")}
-          illustration={<QrPhone />}
+          illustration={
+            <div className="origin-bottom scale-[0.80]">
+              <QrPhone />
+            </div>
+          }
         />
 
-        <Panel id="qr" className="flex scroll-mt-6 items-center justify-between gap-4">
-          <div>
-            <PanelTitle className="text-xl sm:text-2xl">{t("pay.qr.title")}</PanelTitle>
-            <p className="mt-1 text-sm text-muted-foreground">{t("pay.qr.desc")}</p>
-            <div className="mt-4 flex flex-wrap gap-2.5">
+        <Panel id="qr" className="flex h-full min-h-38 scroll-mt-6 items-center justify-between gap-3 p-4 sm:px-5 sm:py-4 lg:h-38">
+          <div className="min-w-0">
+            <PanelTitle className="truncate text-base sm:text-lg">{t("pay.qr.title")}</PanelTitle>
+            <p className="truncate text-xs text-muted-foreground">{t("pay.qr.desc")}</p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={download}
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-canvas px-3.5 text-sm font-semibold text-deep-cobalt transition-all hover:bg-royal/10 active:scale-95"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-canvas px-3 text-xs font-semibold text-deep-cobalt transition-all hover:bg-royal/10 active:scale-95"
               >
-                <Download className="size-4" /> {t("common.download")}
+                <Download className="size-3.5" /> {t("common.download")}
               </button>
               <button
                 type="button"
                 onClick={share}
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-canvas px-3.5 text-sm font-semibold text-deep-cobalt transition-all hover:bg-royal/10 active:scale-95"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-canvas px-3 text-xs font-semibold text-deep-cobalt transition-all hover:bg-royal/10 active:scale-95"
               >
-                <Share2 className="size-4" /> {t("common.share")}
+                <Share2 className="size-3.5" /> {t("common.share")}
               </button>
             </div>
           </div>
@@ -68,11 +73,11 @@ export function PaymentsView() {
             type="button"
             onClick={() => openDialog("accept")}
             aria-label={t("pay.qr.open")}
-            className="group relative shrink-0 rounded-2xl border border-border p-2.5 shadow-sm transition-all hover:shadow-md active:scale-95"
+            className="group relative shrink-0 rounded-2xl border border-border p-1.5 shadow-sm transition-all hover:shadow-md active:scale-95"
           >
-            <QrCodeGraphic ref={qrRef} value={`${merchant.merchantId}:`} className="size-24 sm:size-28" />
+            <QrCodeGraphic ref={qrRef} value={`${merchant.merchantId}:`} className="size-20 sm:size-[84px]" />
             <span className="absolute inset-0 grid place-items-center rounded-2xl bg-white/80 opacity-0 transition-opacity group-hover:opacity-100">
-              <Maximize2 className="size-6 text-royal" />
+              <Maximize2 className="size-5 text-royal" />
             </span>
           </button>
         </Panel>

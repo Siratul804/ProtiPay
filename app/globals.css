@@ -46,6 +46,28 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* ---------- Bangla script breathing room ---------- */
+html[lang="bn"] body {
+  letter-spacing: 0.005em;
+  word-spacing: 0.02em;
+}
+
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h3,
+html[lang="bn"] h4 {
+  line-height: 1.28;
+  letter-spacing: 0.002em;
+}
+
+html[lang="bn"] p {
+  line-height: 1.48;
+}
+
+html[lang="bn"] [class*="tracking-"] {
+  letter-spacing: 0.004em;
+}
+
 /* ---------- Motion ---------- */
 @theme {
   --animate-fade-in: fade-in 180ms ease-out both;
