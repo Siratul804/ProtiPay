@@ -94,10 +94,13 @@ The interface supports **English and বাংলা (Bangla)** and is designed 
   </tr>
 </table>
 
-<div align="center">
-  <img src="public/readme/Screenshot%202026-12-04%20at%208.31.02%E2%80%AFPM.png" alt="Financial Passport with a business profile and monthly activity summary" width="720" />
-  <br /><strong>Financial Passport</strong>
-</div>
+[//]: # (<div align="center">)
+
+[//]: # (  <img src="public/readme/Screenshot%202026-12-04%20at%208.31.02%E2%80%AFPM.png" alt="Financial Passport with a business profile and monthly activity summary" width="720" />)
+
+[//]: # (  <br /><strong>Financial Passport</strong>)
+
+[//]: # (</div>)
 
 ## ✨ Features
 
